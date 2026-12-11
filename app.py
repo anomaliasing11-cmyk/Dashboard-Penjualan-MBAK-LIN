@@ -4,26 +4,27 @@ import plotly.express as px
 
 # Konfigurasi halaman web
 st.set_page_config(
-    page_title="Dashboard Restoran Ayam",
+    page_title="Ayam Goreng Mbak Lin - Dashboard",
     page_icon="🍗",
     layout="wide"
 )
 
-# Suntikkan CSS kustom untuk banner & kartu tema restoran ayam
+# Suntikkan CSS kustom untuk banner & kartu tema Ayam Goreng Mbak Lin
 st.markdown("""
 <style>
     .hero-banner {
         background: linear-gradient(135deg, #D9381E 0%, #F59E0B 100%);
-        padding: 26px 30px;
+        padding: 28px 32px;
         border-radius: 16px;
         color: white;
-        margin-bottom: 22px;
-        box-shadow: 0 4px 14px rgba(217, 56, 30, 0.2);
+        margin-bottom: 24px;
+        box-shadow: 0 4px 14px rgba(217, 56, 30, 0.22);
     }
     .hero-banner h1 {
         color: white !important;
         margin: 0;
-        font-size: 30px;
+        font-size: 32px;
+        font-weight: 800;
     }
     .hero-banner p {
         color: #FFF8EB !important;
@@ -53,6 +54,15 @@ st.markdown("""
         font-weight: 800;
         margin: 4px 0 0 0;
     }
+    .menu-card {
+        background-color: #FFFFFF;
+        border: 1px solid #FDE68A;
+        border-top: 5px solid #F59E0B;
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 2px 6px rgba(45, 27, 20, 0.04);
+        margin-bottom: 14px;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -66,21 +76,21 @@ def load_data():
 
 df = load_data()
 
-# Banner Utama Restoran Ayam
+# Banner Utama Ayam Goreng Mbak Lin
 st.markdown("""
 <div class="hero-banner">
-    <h1>🍗 Dashboard Penjualan & Operasional Restoran Ayam</h1>
-    <p>Pantau performa penjualan menu, kanal pemesanan, dan estimasi paket katering secara real-time.</p>
+    <h1>🍗 Ayam Goreng Mbak Lin</h1>
+    <p>Dashboard Analisis Penjualan, Performa Menu, & Simulasi Paket Katering</p>
 </div>
 """, unsafe_allow_html=True)
 
 # Navigasi Tab
-tab1, tab2 = st.tabs(["📊 Dashboard Penjualan", "🔥 Katalog Menu & Simulasi Paket"])
+tab1, tab2 = st.tabs(["📊 Dashboard Penjualan", "🔥 Menu Andalan & Simulasi Paket"])
 
 with tab1:
     # Filter Kanal Transaksi
     opsi_kanal = ["Semua"] + sorted(df["kanal"].dropna().unique().tolist())
-    pilihan = st.radio("Pilih Kanal Pemesanan:", opsi_kanal, horizontal=True)
+    pilihan = st.radio("Filter Kanal Pemesanan:", opsi_kanal, horizontal=True)
 
     df_tampil = df if pilihan == "Semua" else df[df["kanal"] == pilihan]
 
@@ -103,14 +113,14 @@ with tab1:
     with col3:
         st.markdown(f"""
         <div class="kpi-card" style="border-left-color: #B45309;">
-            <p class="kpi-title">🧾 Total Pesanan</p>
+            <p class="kpi-title">🧾 Jumlah Pesanan</p>
             <p class="kpi-value">{len(df_tampil):,} Transaksi</p>
         </div>
         """, unsafe_allow_html=True)
 
     st.write("")
 
-    # Grafik Interaktif dengan Palet Warna Hangat (Merah - Oranye - Kuning Crispy)
+    # Grafik Interaktif dengan Palet Warna Hangat
     st.subheader("🍗 Performa Laba per Kategori Menu")
     df_kat = df_tampil.groupby("kategori", as_index=False)["laba"].sum()
     fig = px.bar(
@@ -132,24 +142,50 @@ with tab1:
     st.plotly_chart(fig, use_container_width=True)
 
     # Tabel Data Transaksi
-    st.subheader("📋 Rincian Transaksi")
+    st.subheader("📋 Rincian Transaksi Ayam Goreng Mbak Lin")
     st.dataframe(df_tampil, use_container_width=True, hide_index=True)
 
 with tab2:
-    st.subheader("🍱 Simulasi Pesanan Paket Acara / Katering")
+    st.subheader("⭐ Menu Favorit Ayam Goreng Mbak Lin")
+    m1, m2, m3 = st.columns(3)
+    with m1:
+        st.markdown("""
+        <div class="menu-card">
+            <h4 style="margin:0; color:#D9381E;">🍗 Ayam Goreng Serundeng</h4>
+            <p style="font-size:14px; color:#5C4033; margin-top:8px;">Ayam ungkep bumbu rempah tradisional dengan taburan serundeng kelapa gurih dan sambal terasi segar.</p>
+        </div>
+        """, unsafe_allow_html=True)
+    with m2:
+        st.markdown("""
+        <div class="menu-card">
+            <h4 style="margin:0; color:#D9381E;">🔥 Ayam Geprek Sambal Korek</h4>
+            <p style="font-size:14px; color:#5C4033; margin-top:8px;">Ayam goreng tepung renyah digeprek dengan cabai rawit segar tingkat kepedasan sesuai selera.</p>
+        </div>
+        """, unsafe_allow_html=True)
+    with m3:
+        st.markdown("""
+        <div class="menu-card">
+            <h4 style="margin:0; color:#D9381E;">🍯 Ayam Bakar Madu Mbak Lin</h4>
+            <p style="font-size:14px; color:#5C4033; margin-top:8px;">Ayam bakar olesan madu dan kecap manis pilihan lengkap dengan lalapan segar dan sambal bajak.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.divider()
+
+    st.subheader("🍱 Simulasi Pesanan Paket Acara / Nasi Box")
     col_a, col_b = st.columns([2, 1])
     with col_a:
         paket = st.selectbox(
-            "Pilih Paket Menu:",
+            "Pilih Paket Nasi Box:",
             [
-                "Paket Hemat Ayam Geprek + Es Teh (Rp 18.000)",
-                "Paket Komplit Ayam Bakar + Lalapan + Sambal (Rp 28.000)",
-                "Paket Sultan Ayam Crispy Utuh + 4 Nasi (Rp 85.000)"
+                "Paket Hemat Ayam Geprek + Nasi + Es Teh (Rp 18.000)",
+                "Paket Komplit Ayam Goreng Serundeng + Tahu/Tempe + Sambal (Rp 25.000)",
+                "Paket Spesial Ayam Bakar Madu + Lalapan + Buah (Rp 30.000)"
             ]
         )
-        jumlah = st.number_input("Jumlah Porsi / Box:", min_value=1, value=25)
+        jumlah = st.number_input("Jumlah Box:", min_value=1, value=25)
 
-    harga = 18000 if "Hemat" in paket else (28000 if "Komplit" in paket else 85000)
+    harga = 18000 if "Hemat" in paket else (25000 if "Komplit" in paket else 30000)
 
     with col_b:
         st.markdown(f"""
